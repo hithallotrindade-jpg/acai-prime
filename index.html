@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <meta
+      name="description"
+      content="Açaí Prime: monte seu açaí favorito e peça pelo delivery."
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+
+    <title>Açaí Prime | Seu momento, seu açaí</title>
+
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+
+  <body>
+    <!-- CABEÇALHO -->
+    <header>
+      <div class="container">
+        <a href="#cardapio" class="logo">Açaí Prime</a>
+
+        <nav aria-label="Navegação principal">
+          <a href="#cardapio">Cardápio</a>
+          <a href="#tradicionais">Tradicionais</a>
+          <a href="#especiais">Especiais</a>
+          <a href="#carrinho" class="btn-carrinho">
+            Carrinho
+            <span id="contador-carrinho" aria-live="polite">0</span>
+          </a>
+        </nav>
+
+        <a href="#cardapio" class="btn-pedido"> Peça agora </a>
+      </div>
+    </header>
+
+    <!-- APRESENTAÇÃO PRINCIPAL -->
+
+    <main>
+      <!-- Faixa de oferta -->
+      <section class="oferta">
+        <div class="container">
+          <p>Pe&#231;a seu a&#231;a&#237; favorito com a combina&#231;&#227;o perfeita para voc&#234;.</p>
+        </div>
+      </section>
+
+      <nav class="etapas-pedido" aria-label="Etapas do pedido">
+        <div class="container">
+          <button type="button" class="etapa-ativa" data-etapa="0"><span>1</span> Cardápio</button>
+          <button type="button" data-etapa="1"><span>2</span> Carrinho</button>
+          <button type="button" data-etapa="2"><span>3</span> Seus dados</button>
+          <button type="button" data-etapa="3"><span>4</span> Finalizar</button>
+        </div>
+      </nav>
+
+      <!-- Cardápio -->
+      <section class="cardapio" id="cardapio">
+        <div class="container">
+          <div class="cardapio-topo">
+            <div>
+              <span class="subtitulo">FEITO PARA VOCÊ</span>
+              <h1>Nosso cardápio</h1>
+              <p>Escolha seu favorito e monte do seu jeito.</p>
+              <p class="aviso-imagens">
+                Fotos ilustrativas; os produtos podem variar conforme a montagem.
+              </p>
+            </div>
+          </div>
+
+          <!-- Categorias -->
+          <nav class="categorias" aria-label="Categorias do cardápio">
+            <a href="#tradicionais">Açaís tradicionais</a>
+            <a href="#especiais">Açaís especiais</a>
+          </nav>
+
+          <!-- Produtos tradicionais -->
+          <section class="categoria-produtos" id="tradicionais">
+            <div class="categoria-titulo">
+              <h2>Açaís tradicionais</h2>
+              <p>O sabor clássico que você já conhece.</p>
+            </div>
+
+            <div class="produtos-lista">
+              <article class="produto-card">
+                <div class="produto-foto foto-tradicional">
+                  <img
+                    src="assets/images/acai-tradicional.jpg"
+                    alt="Açaí servido com banana e granola — imagem ilustrativa"
+                    width="1936"
+                    height="1288"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <div class="produto-info">
+                  <h3>Açaí Tradicional</h3>
+                  <p>Nosso delicioso açaí para você aproveitar.</p>
+                  <div class="produto-preco">
+                    <span>300 ml</span>
+                    <strong>R$ 14,90</strong>
+                  </div>
+                  <button
+                    class="btn-escolher"
+                    data-nome="Açaí Tradicional"
+                    data-tamanho="300 ml"
+                    data-preco="14.90"
+                  >
+                    Escolher
+                  </button>
+                </div>
+              </article>
+
+              <article class="produto-card">
+                <div class="produto-foto foto-tradicional">
+                  <img
+                    src="assets/images/acai-tradicional.jpg"
+                    alt="Açaí servido com banana e granola — imagem ilustrativa"
+                    width="1936"
+                    height="1288"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <div class="produto-info">
+                  <h3>Açaí Tradicional</h3>
+                  <p>Mais açaí para aproveitar seu momento.</p>
+                  <div class="produto-preco">
+                    <span>500 ml</span>
+                    <strong>R$ 19,90</strong>
+                  </div>
+                  <button
+                    class="btn-escolher"
+                    data-nome="Açaí Tradicional"
+                    data-tamanho="500 ml"
+                    data-preco="19.90"
+                  >
+                    Escolher
+                  </button>
+                </div>
+              </article>
+
+              <article class="produto-card">
+                <div class="produto-foto foto-tradicional">
+                  <img
+                    src="assets/images/acai-tradicional.jpg"
+                    alt="Açaí servido com banana e granola — imagem ilustrativa"
+                    width="1936"
+                    height="1288"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <div class="produto-info">
+                  <h3>Açaí Tradicional</h3>
+                  <p>Para quem não abre mão de um açaí caprichado.</p>
+                  <div class="produto-preco">
+                    <span>700 ml</span>
+                    <strong>R$ 24,90</strong>
+                  </div>
+                  <button
+                    class="btn-escolher"
+                    data-nome="Açaí Tradicional"
+                    data-tamanho="700 ml"
+                    data-preco="24.90"
+                  >
+                    Escolher
+                  </button>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- Produtos especiais -->
+          <section class="categoria-produtos" id="especiais">
+            <div class="categoria-titulo">
+              <h2>Açaís especiais</h2>
+              <p>Combinações para deixar seu pedido ainda melhor.</p>
+            </div>
+
+            <div class="produtos-lista">
+              <article class="produto-card">
+                <div class="produto-foto foto-especial">
+                  <img
+                    src="assets/images/acai-especial.jpg"
+                    alt="Açaí com frutas vermelhas — imagem ilustrativa"
+                    width="1024"
+                    height="683"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <div class="produto-info">
+                  <h3>Açaí Prime Especial</h3>
+                  <p>Uma combinação especial para seu momento.</p>
+                  <div class="produto-preco">
+                    <span>500 ml</span>
+                    <strong>R$ 24,90</strong>
+                  </div>
+                  <button
+                    class="btn-escolher"
+                    data-nome="Açaí Prime Especial"
+                    data-tamanho="500 ml"
+                    data-preco="24.90"
+                  >
+                    Escolher
+                  </button>
+                </div>
+              </article>
+
+              <article class="produto-card">
+                <div class="produto-foto foto-especial">
+                  <img
+                    src="assets/images/acai-especial.jpg"
+                    alt="Açaí com frutas vermelhas — imagem ilustrativa"
+                    width="1024"
+                    height="683"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <div class="produto-info">
+                  <h3>Açaí Prime Especial</h3>
+                  <p>Uma porção generosa para matar sua vontade.</p>
+                  <div class="produto-preco">
+                    <span>700 ml</span>
+                    <strong>R$ 29,90</strong>
+                  </div>
+                  <button
+                    class="btn-escolher"
+                    data-nome="Açaí Prime Especial"
+                    data-tamanho="700 ml"
+                    data-preco="29.90"
+                  >
+                    Escolher
+                  </button>
+                </div>
+              </article>
+
+              <article class="produto-card">
+                <div class="produto-foto foto-nutella">
+                  <img
+                    src="assets/images/acai-chocolate.jpg"
+                    alt="Açaí com cobertura cremosa — imagem ilustrativa"
+                    width="1024"
+                    height="768"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <div class="produto-info">
+                  <h3>Açaí com Nutella</h3>
+                  <p>Açaí com uma combinação irresistível.</p>
+                  <div class="produto-preco">
+                    <span>500 ml</span>
+                    <strong>R$ 27,90</strong>
+                  </div>
+                  <button
+                    class="btn-escolher"
+                    data-nome="Açaí com Nutella"
+                    data-tamanho="500 ml"
+                    data-preco="27.90"
+                  >
+                    Escolher
+                  </button>
+                </div>
+              </article>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <section class="carrinho" id="carrinho" aria-labelledby="carrinho-titulo">
+        <div class="container">
+          <div class="carrinho-cabecalho">
+            <div>
+              <span class="subtitulo">SEU PEDIDO</span>
+              <h2 id="carrinho-titulo">Carrinho de compras</h2>
+            </div>
+            <a href="#cardapio" class="continuar-comprando">
+              Continuar comprando
+            </a>
+          </div>
+
+          <p id="mensagem-carrinho" role="status" aria-live="polite"></p>
+          <p id="carrinho-vazio" class="carrinho-vazio">
+            Seu carrinho está vazio.
+          </p>
+          <div id="itens-carrinho" class="itens-carrinho"></div>
+
+          <div class="resumo-carrinho">
+            <p>
+              <span>Subtotal</span>
+              <strong id="subtotal-carrinho">R$ 0,00</strong>
+            </p>
+            <p>
+              <span>Total do carrinho</span>
+              <strong id="total-carrinho">R$ 0,00</strong>
+            </p>
+          </div>
+
+          <section class="checkout" aria-labelledby="checkout-titulo">
+            <h3 id="checkout-titulo">Dados para o pedido</h3>
+
+            <form id="checkout-form" novalidate>
+              <div class="checkout-grade">
+                <label for="checkout-nome">
+                  Nome completo
+                  <input
+                    id="checkout-nome"
+                    name="nome"
+                    type="text"
+                    autocomplete="name"
+                    required
+                  />
+                </label>
+
+                <label for="checkout-telefone">
+                  Telefone
+                  <input
+                    id="checkout-telefone"
+                    name="telefone"
+                    type="tel"
+                    autocomplete="tel"
+                    required
+                  />
+                </label>
+
+                <label for="checkout-modalidade">
+                  Modalidade
+                  <select id="checkout-modalidade" name="modalidade" required>
+                    <option value="">Selecione</option>
+                    <option value="entrega">Entrega</option>
+                    <option value="retirada">
+                      Retirada no estabelecimento
+                    </option>
+                  </select>
+                </label>
+              </div>
+
+              <fieldset id="campos-entrega" class="campos-entrega" hidden>
+                <legend>Endereço de entrega</legend>
+
+                <div class="checkout-grade">
+                  <label for="checkout-bairro">
+                    Bairro
+                    <input
+                      id="checkout-bairro"
+                      name="bairro"
+                      type="text"
+                      autocomplete="address-level3"
+                    />
+                  </label>
+
+                  <label for="checkout-endereco">
+                    Endereço
+                    <input
+                      id="checkout-endereco"
+                      name="endereco"
+                      type="text"
+                      autocomplete="address-line1"
+                    />
+                  </label>
+
+                  <label for="checkout-numero">
+                    Número
+                    <input id="checkout-numero" name="numero" type="text" />
+                  </label>
+
+                  <label for="checkout-complemento">
+                    Complemento (opcional)
+                    <input
+                      id="checkout-complemento"
+                      name="complemento"
+                      type="text"
+                      autocomplete="address-line2"
+                    />
+                  </label>
+
+                  <label for="checkout-referencia">
+                    Ponto de referência (opcional)
+                    <input
+                      id="checkout-referencia"
+                      name="referencia"
+                      type="text"
+                    />
+                  </label>
+                </div>
+
+                <p class="aviso-taxa-entrega" role="status">
+                  A taxa de entrega será calculada manualmente pelo atendente e
+                  confirmada pelo WhatsApp.
+                </p>
+              </fieldset>
+
+              <div class="checkout-grade">
+                <label for="checkout-pagamento">
+                  Forma de pagamento
+                  <select id="checkout-pagamento" name="pagamento" required>
+                    <option value="">Selecione</option>
+                    <option value="pix">PIX</option>
+                    <option value="dinheiro">Dinheiro</option>
+                    <option value="credito">Cartão de crédito</option>
+                    <option value="debito">Cartão de débito</option>
+                  </select>
+                </label>
+              </div>
+
+              <div id="campos-dinheiro" class="campos-dinheiro" hidden>
+                <label class="opcao-troco" for="precisa-troco">
+                  <input
+                    id="precisa-troco"
+                    name="precisaTroco"
+                    type="checkbox"
+                  />
+                  Preciso de troco
+                </label>
+
+                <label id="campo-valor-troco" for="checkout-troco" hidden>
+                  Troco para quanto?
+                  <input
+                    id="checkout-troco"
+                    name="troco"
+                    type="number"
+                    min="0.01"
+                    step="0.01"
+                    inputmode="decimal"
+                  />
+                </label>
+              </div>
+
+              <div class="resumo-checkout">
+                <p>
+                  <span>Subtotal dos produtos</span>
+                  <strong id="subtotal-checkout">R$ 0,00</strong>
+                </p>
+                <p>
+                  <span>Taxa de entrega</span>
+                  <strong id="taxa-entrega-checkout"
+                    >Selecione a modalidade</strong
+                  >
+                </p>
+                <p class="total-final">
+                  <span>Total do pedido</span>
+                  <strong id="total-checkout">—</strong>
+                </p>
+              </div>
+
+              <button type="button" id="ir-finalizar" class="btn-validar-checkout">
+                Revisar pedido
+              </button>
+              <p id="mensagem-checkout" role="status" aria-live="polite"></p>
+            </form>
+          </section>
+          <section id="finalizar-pedido" class="finalizar-pedido" hidden aria-labelledby="finalizar-titulo">
+            <span class="subtitulo">ÚLTIMA ETAPA</span>
+            <h2 id="finalizar-titulo">Tudo certo com seu pedido?</h2>
+            <p>Confira os itens e os dados informados. Ao continuar, o pedido será aberto no WhatsApp para confirmação.</p>
+            <div id="itens-final-pedido" class="itens-final-pedido" aria-label="Resumo dos produtos"></div>
+            <div class="resumo-final">
+              <span>Total dos produtos</span>
+              <strong id="total-final-pedido">R$ 0,00</strong>
+            </div>
+            <button type="submit" form="checkout-form" class="btn-validar-checkout">Enviar pedido pelo WhatsApp</button>
+            <button type="button" class="voltar-dados" data-etapa="2">Voltar e editar dados</button>
+          </section>
+        </div>
+      </section>
+
+      <dialog
+        id="modal-personalizacao"
+        class="modal-personalizacao"
+        aria-labelledby="modal-nome"
+      >
+        <div class="modal-cabecalho">
+          <div>
+            <h2 id="modal-nome">Personalize seu açaí</h2>
+            <p id="modal-tamanho"></p>
+          </div>
+
+          <button
+            type="button"
+            id="fechar-modal"
+            class="btn-fechar"
+            aria-label="Fechar personalização"
+          >
+            &times;
+          </button>
+        </div>
+
+        <div class="modal-conteudo">
+          <section class="grupo-personalizacao">
+            <h3>Acompanhamentos gratuitos</h3>
+
+            <p id="contador-gratis"></p>
+
+            <div id="acompanhamentos-gratis"></div>
+          </section>
+
+          <section class="grupo-personalizacao">
+            <h3>Adicionais pagos</h3>
+
+            <p>Adicione quantas unidades desejar.</p>
+
+            <div id="adicionais-pagos"></div>
+          </section>
+
+          <section class="grupo-personalizacao">
+            <h3 id="observacoes-titulo">Observações</h3>
+
+            <textarea
+              id="observacoes"
+              aria-labelledby="observacoes-titulo"
+              placeholder="Ex.: pouco leite condensado, sem banana..."
+              rows="3"
+            ></textarea>
+          </section>
+        </div>
+
+        <div class="modal-rodape">
+          <div class="resumo-preco">
+            <span>Total do produto</span>
+            <strong id="preco-total">R$ 0,00</strong>
+          </div>
+
+          <button type="button" id="adicionar-produto" class="btn-adicionar">
+            Adicionar ao carrinho
+          </button>
+
+          <p id="mensagem-modal" role="status" aria-live="polite"></p>
+        </div>
+      </dialog>
+    </main>
+
+    <!-- RODAPÉ -->
+    <footer id="contato">
+      <div class="container">
+        <h2>AÇAÍ PRIME</h2>
+
+        <p>Seu momento, seu açaí.</p>
+
+        <p>&copy; 2026 Açaí Prime. Todos os direitos reservados.</p>
+
+        <details class="creditos-imagens">
+          <summary>Créditos das fotografias</summary>
+          <ul>
+            <li>
+              <a
+                href="https://commons.wikimedia.org/w/index.php?curid=53465672"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                “Acai bowl - Açaí na tigela” — chahayes
+              </a>
+              (CC BY 2.0)
+            </li>
+            <li>
+              <a
+                href="https://www.flickr.com/photos/155807330@N05/30276166867"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                “Berries Galore Acai Bowl” — ella.o
+              </a>
+              (CC BY 2.0)
+            </li>
+            <li>
+              <a
+                href="https://www.flickr.com/photos/73694110@N00/3116357676"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                “Açai bowl” — Acarlos1000
+              </a>
+              (CC BY 2.0)
+            </li>
+          </ul>
+          <a
+            href="https://creativecommons.org/licenses/by/2.0/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Sobre a licença Creative Commons Atribuição 2.0
+          </a>
+        </details>
+      </div>
+    </footer>
+
+    <script src="js/script.js"></script>
+  </body>
+</html>
