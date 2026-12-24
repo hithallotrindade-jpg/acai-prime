@@ -47,12 +47,175 @@ const totalCheckout = document.getElementById("total-checkout");
 const mensagemCheckout = document.getElementById("mensagem-checkout");
 const etapaPedido = document.querySelectorAll(".etapas-pedido [data-etapa]");
 const irFinalizar = document.getElementById("ir-finalizar");
+const irCheckout = document.getElementById("ir-checkout");
 const finalizarPedido = document.getElementById("finalizar-pedido");
+const confirmarPedidoEnviado = document.getElementById("confirmar-pedido-enviado");
+const orientacaoConfirmacaoWhatsApp = document.getElementById("orientacao-confirmacao-whatsapp");
 const totalFinalPedido = document.getElementById("total-final-pedido");
+const subtotalFinalPedido = document.getElementById("subtotal-final-pedido");
+const taxaFinalPedido = document.getElementById("taxa-final-pedido");
 const itensFinalPedido = document.getElementById("itens-final-pedido");
+const dadosFinalPedido = document.getElementById("dados-final-pedido");
+const marcadoresCheckout = document.querySelectorAll("[data-checkout-etapa]");
+const voltarEtapaCheckout = document.getElementById("voltar-etapa-checkout");
+const voltarDaRevisao = document.getElementById("voltar-da-revisao");
+let etapaCheckoutAtual = 0;
+let pedidoWhatsAppAberto = false;
+
+function invalidarConfirmacaoWhatsApp() {
+  pedidoWhatsAppAberto = false;
+  confirmarPedidoEnviado.hidden = true;
+  orientacaoConfirmacaoWhatsApp.hidden = true;
+}
+
+function atualizarEtapaCheckout() {
+  const etapas = [
+    checkoutNome.closest("label"),
+    document.querySelector(".campo-modalidade"),
+    document.querySelector(".campo-pagamento"),
+  ];
+  etapas[0].hidden = etapaCheckoutAtual !== 0;
+  checkoutTelefone.closest("label").hidden = etapaCheckoutAtual !== 0;
+  etapas[1].hidden = etapaCheckoutAtual !== 1;
+  document
+    .querySelectorAll('input[name="modalidade-visual"]')
+    .forEach((opcao) => {
+      opcao.checked = opcao.value === checkoutModalidade.value;
+    });
+  camposEntrega.hidden =
+    etapaCheckoutAtual !== 1 || checkoutModalidade.value !== "entrega";
+  etapas[2].hidden = etapaCheckoutAtual !== 2;
+  document
+    .querySelectorAll('input[name="pagamento-visual"]')
+    .forEach((opcao) => {
+      opcao.checked = opcao.value === checkoutPagamento.value;
+    });
+  camposDinheiro.hidden =
+    etapaCheckoutAtual !== 2 || checkoutPagamento.value !== "dinheiro";
+  document.querySelector(".resumo-checkout").hidden = etapaCheckoutAtual < 2;
+  voltarEtapaCheckout.hidden = etapaCheckoutAtual === 0;
+  irFinalizar.textContent =
+    etapaCheckoutAtual === 2 ? "Revisar pedido" : "Continuar";
+  marcadoresCheckout.forEach((marcador) => {
+    const numero = Number(marcador.dataset.checkoutEtapa);
+    marcador.classList.toggle("ativa", numero === etapaCheckoutAtual);
+    marcador.classList.toggle("concluida", numero < etapaCheckoutAtual);
+    if (numero === etapaCheckoutAtual) {
+      marcador.setAttribute("aria-current", "step");
+    } else {
+      marcador.removeAttribute("aria-current");
+    }
+  });
+}
+
+function adicionarLinhaResumo(rotulo, valor) {
+  const linha = document.createElement("p");
+  const nome = document.createElement("strong");
+  const texto = document.createElement("span");
+  nome.textContent = rotulo;
+  texto.textContent = valor;
+  linha.className = "linha-dado-revisao";
+  nome.className = "rotulo-dado-revisao";
+  texto.className = "valor-dado-revisao";
+  linha.append(nome, texto);
+  return linha;
+}
+
+function renderizarRevisaoPedido() {
+  const modalidade =
+    checkoutModalidade.value === "entrega" ? "Entrega" : "Retirada";
+  const pagamento = {
+    pix: "PIX",
+    dinheiro: "Dinheiro",
+    credito: "Cartão de crédito",
+    debito: "Cartão de débito",
+  }[checkoutPagamento.value];
+  const detalhes = [
+    adicionarLinhaResumo("Cliente", checkoutNome.value.trim()),
+    adicionarLinhaResumo("Telefone", checkoutTelefone.value.trim()),
+    adicionarLinhaResumo("Modalidade", modalidade),
+    ...(modalidade === "Entrega"
+      ? [
+          adicionarLinhaResumo("Bairro", checkoutBairro.value.trim()),
+          adicionarLinhaResumo(
+            "Endereço",
+            `${checkoutEndereco.value.trim()}, ${checkoutNumero.value.trim()}`,
+          ),
+          ...(checkoutComplemento.value.trim()
+            ? [
+                adicionarLinhaResumo(
+                  "Complemento",
+                  checkoutComplemento.value.trim(),
+                ),
+              ]
+            : []),
+          ...(checkoutReferencia.value.trim()
+            ? [
+                adicionarLinhaResumo(
+                  "Referência",
+                  checkoutReferencia.value.trim(),
+                ),
+              ]
+            : []),
+        ]
+      : []),
+    adicionarLinhaResumo("Pagamento", pagamento),
+    ...(checkoutPagamento.value === "dinheiro"
+      ? [
+          adicionarLinhaResumo(
+            "Troco",
+            precisaTroco.checked
+              ? `Para ${formatarPreco(valorInformadoEmCentavos(checkoutTroco.value) / 100)}`
+              : "Não precisa",
+          ),
+        ]
+      : []),
+  ];
+  dadosFinalPedido.replaceChildren(...detalhes);
+
+  itensFinalPedido.replaceChildren(
+    ...carrinho.map((item) => {
+      const linha = document.createElement("article");
+      linha.className = "item-revisao";
+      const titulo = document.createElement("strong");
+      const personalizacao = document.createElement("p");
+      const preco = document.createElement("strong");
+      titulo.className = "titulo-item-revisao";
+      titulo.textContent = `${item.quantidade} \u00D7 ${item.nome} \u00B7 ${item.tamanho}`;
+      const acompanhamentosTexto = item.acompanhamentos.length
+        ? item.acompanhamentos.join(", ")
+        : "Nenhum";
+      const adicionaisTexto = item.adicionais.length
+        ? item.adicionais
+            .map((adicional) => `${adicional.quantidade} × ${adicional.nome}`)
+            .join(", ")
+        : "Nenhum";
+      personalizacao.className = "detalhes-item-revisao";
+      personalizacao.textContent = `Acompanhamentos: ${acompanhamentosTexto} \u00B7 Adicionais: ${adicionaisTexto}${item.observacoes ? ` \u00B7 Observa\u00e7\u00f5es: ${item.observacoes}` : ""}`;
+      preco.className = "preco-item-revisao";
+      preco.textContent = formatarPreco(
+        (paraCentavos(item.total) * item.quantidade) / 100,
+      );
+      linha.append(titulo, personalizacao, preco);
+      return linha;
+    }),
+  );
+
+  const total = atualizarResumoCheckout();
+  subtotalFinalPedido.textContent = formatarPreco(total.subtotal / 100);
+  taxaFinalPedido.textContent =
+    total.taxaEntrega === null
+      ? "A confirmar pelo atendente"
+      : formatarPreco(total.taxaEntrega / 100);
+  totalFinalPedido.textContent =
+    total.total === null
+      ? "A confirmar após definição da entrega"
+      : formatarPreco(total.total / 100);
+}
 
 function mostrarEtapaPedido(etapa) {
   const numeroEtapa = Number(etapa);
+  if (numeroEtapa !== 3) invalidarConfirmacaoWhatsApp();
   document.body.dataset.etapa = String(numeroEtapa);
   etapaPedido.forEach((botao) => {
     const ativo = Number(botao.dataset.etapa) === numeroEtapa;
@@ -61,47 +224,191 @@ function mostrarEtapaPedido(etapa) {
   });
   document.querySelector(".cardapio").hidden = numeroEtapa !== 0;
   document.querySelector(".carrinho").hidden = numeroEtapa === 0;
-  document.querySelectorAll(".carrinho-cabecalho, #mensagem-carrinho, .carrinho-vazio, .itens-carrinho, .resumo-carrinho").forEach((elemento) => {
-    elemento.hidden = numeroEtapa > 1;
-  });
+  document
+    .querySelectorAll(
+      ".carrinho-cabecalho, #mensagem-carrinho, .carrinho-vazio, .itens-carrinho, .resumo-carrinho",
+    )
+    .forEach((elemento) => {
+      elemento.hidden = numeroEtapa > 1;
+    });
   document.querySelector(".checkout").hidden = numeroEtapa !== 2;
   finalizarPedido.hidden = numeroEtapa !== 3;
+  if (numeroEtapa === 2) {
+    atualizarEtapaCheckout();
+    document.getElementById("checkout-titulo").focus();
+  }
   if (numeroEtapa === 3) {
-    const total = atualizarResumoCheckout();
-    totalFinalPedido.textContent = total.total === null
-      ? `${formatarPreco(total.subtotal / 100)} + entrega a confirmar`
-      : formatarPreco(total.total / 100);
-    itensFinalPedido.replaceChildren(...carrinho.map((item) => {
-      const linha = document.createElement("p");
-      const nome = document.createElement("span");
-      const preco = document.createElement("strong");
-      nome.textContent = `${item.quantidade} × ${item.nome} · ${item.tamanho}`;
-      preco.textContent = formatarPreco((paraCentavos(item.total) * item.quantidade) / 100);
-      linha.append(nome, preco);
-      return linha;
-    }));
+    renderizarRevisaoPedido();
+    document.getElementById("finalizar-titulo").focus();
   }
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-etapaPedido.forEach((botao) => botao.addEventListener("click", () => mostrarEtapaPedido(botao.dataset.etapa)));
-document.querySelectorAll("[data-etapa='2']").forEach((botao) => botao.addEventListener("click", () => mostrarEtapaPedido(2)));
+etapaPedido.forEach((botao) => {
+  botao.addEventListener("click", () => {
+    const destino = Number(botao.dataset.etapa);
+    if (destino === 3) return;
+    if (destino === 2) {
+      if (carrinho.length === 0) {
+        mostrarEtapaPedido(1);
+        mostrarMensagemCarrinho("Adicione um produto antes de finalizar a compra.");
+        return;
+      }
+      etapaCheckoutAtual = 0;
+      mensagemCheckout.textContent = "";
+    }
+    mostrarEtapaPedido(destino);
+  });
+});
 document.querySelector(".btn-carrinho").addEventListener("click", (evento) => {
   evento.preventDefault();
   mostrarEtapaPedido(1);
 });
-document.querySelector(".continuar-comprando").addEventListener("click", (evento) => {
-  evento.preventDefault();
-  mostrarEtapaPedido(0);
+document
+  .querySelector(".continuar-comprando")
+  .addEventListener("click", (evento) => {
+    evento.preventDefault();
+    mostrarEtapaPedido(0);
+  });
+irCheckout.addEventListener("click", () => {
+  if (carrinho.length === 0) {
+    mostrarMensagemCarrinho("Adicione um produto antes de finalizar a compra.");
+    return;
+  }
+  etapaCheckoutAtual = 0;
+  mensagemCheckout.textContent = "";
+  mostrarEtapaPedido(2);
 });
+
+function telefoneCheckoutValido() {
+  const digitos = Array.from(checkoutTelefone.value).filter(
+    (caractere) => caractere >= "0" && caractere <= "9",
+  ).join("");
+  const possuiCodigoPais =
+    (digitos.length === 12 || digitos.length === 13) &&
+    digitos.startsWith("55");
+  const numeroLocal = possuiCodigoPais ? digitos.slice(2) : digitos;
+  return numeroLocal.length === 10 || numeroLocal.length === 11;
+}
+
+function validarEtapaCheckout() {
+  let campos = [];
+  if (etapaCheckoutAtual === 0) {
+    campos = [checkoutNome, checkoutTelefone];
+  } else if (etapaCheckoutAtual === 1) {
+    if (!checkoutModalidade.value) {
+      document.querySelector('input[name="modalidade-visual"]').focus();
+      mensagemCheckout.textContent =
+        "Escolha entrega ou retirada para continuar.";
+      return false;
+    }
+    if (checkoutModalidade.value === "entrega") {
+      campos.push(checkoutBairro, checkoutEndereco, checkoutNumero);
+    }
+  } else if (etapaCheckoutAtual === 2) {
+    if (!checkoutPagamento.value) {
+      document.querySelector('input[name="pagamento-visual"]').focus();
+      mensagemCheckout.textContent =
+        "Escolha uma forma de pagamento para continuar.";
+      return false;
+    }
+    if (checkoutPagamento.value === "dinheiro" && precisaTroco.checked) {
+      campos.push(checkoutTroco);
+    }
+  }
+  const invalido = campos.find((campo) => !campo.reportValidity());
+  if (invalido) {
+    invalido.focus();
+    mensagemCheckout.textContent =
+      "Confira os campos obrigatórios desta etapa.";
+    return false;
+  }
+  if (etapaCheckoutAtual === 0 && !telefoneCheckoutValido()) {
+    checkoutTelefone.focus();
+    mensagemCheckout.textContent =
+      "Informe um telefone válido com DDD, incluindo o código do país se necessário.";
+    return false;
+  }
+  if (
+    etapaCheckoutAtual === 2 &&
+    checkoutPagamento.value === "dinheiro" &&
+    precisaTroco.checked
+  ) {
+    const troco = valorInformadoEmCentavos(checkoutTroco.value);
+    const resumo = atualizarResumoCheckout();
+    const minimo = resumo.total === null ? resumo.subtotal : resumo.total;
+    if (troco === null || troco < minimo) {
+      checkoutTroco.focus();
+      mensagemCheckout.textContent =
+        resumo.total === null
+          ? "O troco precisa cobrir o subtotal; a taxa será confirmada pelo atendente."
+          : "Informe um valor igual ou maior que o total do pedido.";
+      return false;
+    }
+  }
+  return true;
+}
+
 irFinalizar.addEventListener("click", () => {
   mensagemCheckout.textContent = "";
   atualizarCamposCheckout();
-  if (!checkoutForm.reportValidity()) {
-    mensagemCheckout.textContent = "Preencha os campos obrigatórios para continuar.";
+  if (!validarEtapaCheckout()) return;
+  if (etapaCheckoutAtual < 2) {
+    etapaCheckoutAtual += 1;
+    atualizarEtapaCheckout();
+    const focar =
+      etapaCheckoutAtual === 1
+        ? document.querySelector('input[name="modalidade-visual"]')
+        : document.querySelector('input[name="pagamento-visual"]');
+    focar.focus();
+    window.scrollTo({ top: 0, behavior: "smooth" });
     return;
   }
   mostrarEtapaPedido(3);
+});
+
+voltarEtapaCheckout.addEventListener("click", () => {
+  mensagemCheckout.textContent = "";
+  etapaCheckoutAtual = Math.max(0, etapaCheckoutAtual - 1);
+  atualizarEtapaCheckout();
+});
+voltarDaRevisao.addEventListener("click", () => {
+  // Se os dados forem editados, uma nova mensagem deverá ser aberta antes da confirmação.
+  invalidarConfirmacaoWhatsApp();
+  etapaCheckoutAtual = 2;
+  mostrarEtapaPedido(2);
+});
+
+confirmarPedidoEnviado.addEventListener("click", () => {
+  if (!pedidoWhatsAppAberto || carrinho.length === 0) {
+    invalidarConfirmacaoWhatsApp();
+    mensagemCheckout.textContent = "Abra novamente o WhatsApp com o pedido atualizado antes de confirmar o envio.";
+    return;
+  }
+  try {
+    // Só limpa depois que o próprio cliente confirma que enviou a mensagem.
+    localStorage.removeItem(chaveCarrinho);
+  } catch (erro) {
+    mensagemCheckout.textContent =
+      "Não foi possível limpar o carrinho salvo. Seus itens foram mantidos para evitar perda do pedido.";
+    return;
+  }
+
+  carrinho = [];
+  pedidoWhatsAppAberto = false;
+  checkoutForm.reset();
+  checkoutModalidade.value = "";
+  checkoutPagamento.value = "";
+  etapaCheckoutAtual = 0;
+  confirmarPedidoEnviado.hidden = true;
+  orientacaoConfirmacaoWhatsApp.hidden = true;
+  atualizarCamposCheckout();
+  renderizarCarrinho();
+  mostrarEtapaPedido(1);
+  mostrarMensagemCarrinho(
+    "Pedido confirmado por você. O carrinho foi esvaziado e já está pronto para um novo pedido.",
+  );
+  document.getElementById("carrinho-titulo").focus();
 });
 
 const chaveCarrinho = "acaiPrimeCarrinho";
@@ -198,6 +505,7 @@ function atualizarCamposCheckout() {
   checkoutTroco.required = precisaInformarTroco;
 
   atualizarResumoCheckout();
+  atualizarEtapaCheckout();
 }
 
 function valorInformadoEmCentavos(valor) {
@@ -297,7 +605,9 @@ function gerarMensagemPedidoWhatsApp(resumo) {
     );
   }
 
-  linhas.push(`Forma de pagamento: ${formasPagamento[checkoutPagamento.value]}`);
+  linhas.push(
+    `Forma de pagamento: ${formasPagamento[checkoutPagamento.value]}`,
+  );
 
   if (checkoutPagamento.value === "dinheiro") {
     const textoTroco = precisaTroco.checked
@@ -338,57 +648,80 @@ function mostrarMensagemCarrinho(mensagem) {
   mensagemCarrinho.textContent = mensagem;
 }
 
+const precosCatalogoCentavos = {
+  "Açaí Tradicional|300 ml": 1490,
+  "Açaí Tradicional|500 ml": 1990,
+  "Açaí Tradicional|700 ml": 2490,
+  "Açaí Prime Especial|500 ml": 2490,
+  "Açaí Prime Especial|700 ml": 2990,
+  "Açaí com Nutella|500 ml": 2790,
+};
+
 function validarItemCarrinho(item) {
   if (
     !item ||
     typeof item !== "object" ||
     Array.isArray(item) ||
     typeof item.nome !== "string" ||
-    !item.nome.trim() ||
     typeof item.tamanho !== "string" ||
-    !item.tamanho.trim() ||
     typeof item.observacoes !== "string" ||
     !Number.isSafeInteger(item.quantidade) ||
     item.quantidade < 1 ||
     !Number.isFinite(item.precoBase) ||
-    item.precoBase < 0 ||
     !Number.isFinite(item.total) ||
-    item.total < 0 ||
     !Array.isArray(item.acompanhamentos) ||
-    !item.acompanhamentos.every((nome) => typeof nome === "string") ||
     !Array.isArray(item.adicionais)
   ) {
     return false;
   }
 
-  const adicionaisValidos = item.adicionais.every(
-    (adicional) =>
-      adicional &&
-      typeof adicional.nome === "string" &&
-      adicional.nome.trim() &&
-      Number.isSafeInteger(adicional.quantidade) &&
-      adicional.quantidade > 0 &&
-      Number.isFinite(adicional.precoUnitario) &&
-      adicional.precoUnitario >= 0,
-  );
-
-  if (!adicionaisValidos) {
+  const precoCatalogo = precosCatalogoCentavos[`${item.nome}|${item.tamanho}`];
+  if (
+    precoCatalogo === undefined ||
+    paraCentavos(item.precoBase) !== precoCatalogo ||
+    item.acompanhamentos.length > (limitesPorTamanho[item.tamanho] ?? -1) ||
+    new Set(item.acompanhamentos).size !== item.acompanhamentos.length ||
+    !item.acompanhamentos.every((nome) => acompanhamentos.includes(nome))
+  ) {
     return false;
   }
 
+  const nomesAdicionais = new Set();
+  const adicionaisValidos = item.adicionais.every((adicional) => {
+    if (!adicional || typeof adicional.nome !== "string") return false;
+    const configuracao = adicionais.find(
+      (opcao) => opcao.nome === adicional.nome,
+    );
+    if (
+      !configuracao ||
+      nomesAdicionais.has(adicional.nome) ||
+      !Number.isSafeInteger(adicional.quantidade) ||
+      adicional.quantidade < 1 ||
+      !Number.isFinite(adicional.precoUnitario) ||
+      paraCentavos(adicional.precoUnitario) !== paraCentavos(configuracao.preco)
+    ) {
+      return false;
+    }
+    nomesAdicionais.add(adicional.nome);
+    return true;
+  });
+
+  if (!adicionaisValidos) return false;
+
   const totalCalculado =
-    paraCentavos(item.precoBase) +
+    precoCatalogo +
     item.adicionais.reduce(
       (total, adicional) =>
         total + paraCentavos(adicional.precoUnitario) * adicional.quantidade,
       0,
     );
+  const totalArmazenado = paraCentavos(item.total);
 
   return (
     Number.isSafeInteger(totalCalculado) &&
-    Number.isSafeInteger(paraCentavos(item.total)) &&
-    paraCentavos(item.total) === totalCalculado &&
-    Number.isSafeInteger(paraCentavos(item.total) * item.quantidade)
+    Number.isSafeInteger(totalArmazenado) &&
+    totalArmazenado === totalCalculado &&
+    Number.isSafeInteger(totalArmazenado * item.quantidade)
   );
 }
 
@@ -499,16 +832,28 @@ function criarElementoCarrinho(item, indice) {
   const artigo = document.createElement("article");
   artigo.classList.add("item-carrinho");
 
+  const fotosProdutos = {
+    "Açaí Tradicional": "assets/images/acai-tradicional.jpg",
+    "Açaí Prime Especial": "assets/images/acai-especial.jpg",
+    "Açaí com Nutella": "assets/images/acai-chocolate.jpg",
+  };
+  const imagem = document.createElement("img");
+  imagem.classList.add("foto-item-carrinho");
+  imagem.src = fotosProdutos[item.nome] || "assets/images/acai-tradicional.jpg";
+  imagem.alt = item.nome;
+  imagem.width = 88;
+  imagem.height = 72;
+  imagem.loading = "lazy";
+  imagem.decoding = "async";
+
   const informacoes = document.createElement("div");
   const titulo = document.createElement("h3");
-  titulo.textContent = `${item.nome} - ${item.tamanho}`;
+  titulo.textContent = `${item.quantidade} \u00D7 ${item.nome} \u00B7 ${item.tamanho}`;
   informacoes.appendChild(titulo);
 
   const acompanhamentos = document.createElement("p");
   acompanhamentos.textContent = `Acompanhamentos: ${
-    item.acompanhamentos.length
-      ? item.acompanhamentos.join(", ")
-      : "Nenhum"
+    item.acompanhamentos.length ? item.acompanhamentos.join(", ") : "Nenhum"
   }`;
   informacoes.appendChild(acompanhamentos);
 
@@ -535,7 +880,7 @@ function criarElementoCarrinho(item, indice) {
   preco.classList.add("preco-item-carrinho");
   preco.textContent = `${formatarPreco(item.total)} por unidade · ${item.quantidade} un. · Total: ${formatarPreco(totalLinha / 100)}`;
   informacoes.appendChild(preco);
-  artigo.appendChild(informacoes);
+  artigo.append(imagem, informacoes);
 
   const controles = document.createElement("div");
   controles.classList.add("controles-item-carrinho");
@@ -579,6 +924,7 @@ function criarElementoCarrinho(item, indice) {
 function renderizarCarrinho() {
   itensCarrinho.replaceChildren();
   carrinhoVazio.hidden = carrinho.length > 0;
+  irCheckout.disabled = carrinho.length === 0;
 
   carrinho.forEach((item, indice) => {
     itensCarrinho.appendChild(criarElementoCarrinho(item, indice));
@@ -733,7 +1079,10 @@ function renderizarAdicionais() {
       botao.type = "button";
       botao.dataset.acao = acao;
       botao.dataset.nome = adicional.nome;
-      botao.setAttribute("aria-label", `${rotulo} quantidade de ${adicional.nome}`);
+      botao.setAttribute(
+        "aria-label",
+        `${rotulo} quantidade de ${adicional.nome}`,
+      );
       botao.textContent = texto;
       controles.appendChild(botao);
     });
@@ -765,7 +1114,13 @@ adicionaisContainer.addEventListener("click", (evento) => {
   const acao = botao.dataset.acao;
 
   if (acao === "aumentar") {
-    quantidadesAdicionais[nome]++;
+    const novaQuantidade = quantidadesAdicionais[nome] + 1;
+    if (!Number.isSafeInteger(novaQuantidade)) {
+      mensagemModal.textContent =
+        "A quantidade máxima desse adicional foi atingida.";
+      return;
+    }
+    quantidadesAdicionais[nome] = novaQuantidade;
   }
 
   if (acao === "diminuir" && quantidadesAdicionais[nome] > 0) {
@@ -791,7 +1146,9 @@ function atualizarPreco() {
     totalCentavos += quantidade * paraCentavos(adicional.preco);
   });
 
-  precoTotal.textContent = formatarPreco(totalCentavos / 100);
+  const precoFormatado = formatarPreco(totalCentavos / 100);
+  precoTotal.textContent = precoFormatado;
+  adicionarProduto.textContent = `Adicionar ao carrinho · ${precoFormatado}`;
 }
 
 // PREPARAR PRODUTO CONFIGURADO PARA O PRÓXIMO FLUXO
@@ -923,10 +1280,24 @@ checkoutModalidade.addEventListener("change", () => {
   mensagemCheckout.textContent = "";
   atualizarCamposCheckout();
 });
+document
+  .querySelectorAll('input[name="modalidade-visual"]')
+  .forEach((opcao) => {
+    opcao.addEventListener("change", () => {
+      checkoutModalidade.value = opcao.value;
+      atualizarCamposCheckout();
+    });
+  });
 
 checkoutPagamento.addEventListener("change", () => {
   mensagemCheckout.textContent = "";
   atualizarCamposCheckout();
+});
+document.querySelectorAll('input[name="pagamento-visual"]').forEach((opcao) => {
+  opcao.addEventListener("change", () => {
+    checkoutPagamento.value = opcao.value;
+    atualizarCamposCheckout();
+  });
 });
 
 precisaTroco.addEventListener("change", () => {
@@ -936,10 +1307,18 @@ precisaTroco.addEventListener("change", () => {
 
 checkoutForm.addEventListener("input", () => {
   mensagemCheckout.textContent = "";
+  if (pedidoWhatsAppAberto) {
+    invalidarConfirmacaoWhatsApp();
+    mensagemCheckout.textContent = "Os dados foram alterados. Revise o pedido e abra novamente o WhatsApp antes de confirmar.";
+  }
 });
 
 checkoutForm.addEventListener("submit", (evento) => {
   evento.preventDefault();
+  if (document.body.dataset.etapa !== "3") {
+    irFinalizar.click();
+    return;
+  }
   mensagemCheckout.textContent = "";
   atualizarCamposCheckout();
 
@@ -955,6 +1334,20 @@ checkoutForm.addEventListener("submit", (evento) => {
     return;
   }
 
+  if (checkoutNome.value.trim().length < 3) {
+    checkoutNome.focus();
+    mensagemCheckout.textContent =
+      "Informe seu nome com pelo menos 3 caracteres.";
+    return;
+  }
+
+  if (!telefoneCheckoutValido()) {
+    checkoutTelefone.focus();
+    mensagemCheckout.textContent =
+      "Informe um telefone válido com DDD, incluindo o código do país se necessário.";
+    return;
+  }
+
   const camposObrigatorios = [
     checkoutNome,
     checkoutTelefone,
@@ -963,9 +1356,7 @@ checkoutForm.addEventListener("submit", (evento) => {
       : []),
   ];
 
-  const campoVazio = camposObrigatorios.find(
-    (campo) => !campo.value.trim(),
-  );
+  const campoVazio = camposObrigatorios.find((campo) => !campo.value.trim());
 
   if (campoVazio) {
     campoVazio.focus();
@@ -1013,9 +1404,13 @@ checkoutForm.addEventListener("submit", (evento) => {
     return;
   }
 
+  invalidarConfirmacaoWhatsApp();
   abrirWhatsApp(urlWhatsApp);
+  pedidoWhatsAppAberto = true;
+  orientacaoConfirmacaoWhatsApp.hidden = false;
+  confirmarPedidoEnviado.hidden = false;
   mensagemCheckout.textContent =
-    "Revise os dados e confirme o envio no WhatsApp. O pedido ainda não foi enviado.";
+    "O WhatsApp foi aberto. Envie a mensagem por lá e, depois, volte aqui para confirmar o envio e esvaziar o carrinho.";
 });
 
 carrinho = carregarCarrinho();

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Açaí Prime">
+  <rect width="64" height="64" rx="16" fill="#29143d"/>
+  <path d="M12 23h40l-4 25a5 5 0 0 1-5 4H21a5 5 0 0 1-5-4l-4-25Z" fill="#6b2f91"/>
+  <path d="M10 22c0-5 9-9 22-9s22 4 22 9-9 8-22 8-22-3-22-8Z" fill="#8b4ca7"/>
+  <path d="M18 21c5-5 11 4 16-1s9-1 13 2" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="24" cy="20" r="3" fill="#f1bdce"/>
+  <circle cx="39" cy="19" r="3" fill="#f1bdce"/>
+  <text x="32" y="45" text-anchor="middle" font-family="Arial,sans-serif" font-size="14" font-weight="800" fill="#fff">A</text>
+</svg>
